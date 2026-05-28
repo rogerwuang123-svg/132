@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>臺灣遊蕩犬分析</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root { --primary: #2c3e50; --accent: #e67e22; --bg: #f4f7f6; }
+        body { font-family: "Microsoft JhengHei", sans-serif; line-height: 1.6; color: var(--primary); background: var(--bg); margin: 0; }
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+        header { text-align: center; margin-bottom: 50px; }
+        h1 { color: #27ae60; font-size: 2.5em; margin-bottom: 10px; }
+        .author { font-weight: bold; color: #7f8c8d; }
+        .intro { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 40px; }
+        .section { margin-bottom: 60px; background: white; padding: 30px; border-radius: 12px; }
+        .analysis-box { background: #eef2f3; padding: 15px; border-left: 5px solid var(--accent); margin-top: 20px; font-size: 0.95em; }
+        canvas { max-width: 100%; height: auto !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header id="hero">
+            <h1>臺灣遊蕩犬分析</h1>
+            <p class="author">黃鑠程</p>
+        </header>
+
+        <section class="intro">
+            <h2>前言</h2>
+            <p>
+                本網頁旨在探討臺灣 113 年度各縣市遊蕩犬分布現況，這不僅是動物福利議題，更關乎公共衛生與社區安全。透過數據視覺化，我們能觀察到資源分配與城鄉環境對遊蕩犬數量的影響。資料來源參考自「農業部動物保護資訊網」之調查報告，並結合內政部人口統計進行分析，希望能為大眾提供理性討論的基礎，共同推動更完善的動保政策。
+            </p>
+        </section>
+
+        <section class="section">
+            <h2>各縣市遊蕩犬估計數</h2>
+            <p>下表顯示各縣市之分布狀況（互動地圖邏輯呈現）：</p>
+            <canvas id="mapChart"></canvas>
+            <div class="analysis-box">
+                <strong>關鍵數字分析：</strong> 全國遊蕩犬總數達 141,584 隻。其中臺南市以 19,990 隻居冠，而嘉義縣 16,944 隻緊隨其後。這反映了中南部特定地區在遊蕩犬管理上面臨較大的壓力，需投入更多精確絕育資源。
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>每百人遊蕩犬數排序</h2>
+            <canvas id="barChart"></canvas>
+            <div class="analysis-box">
+                <strong>關鍵數字分析：</strong> 密度分析顯示，臺東縣每百人有 4.04 隻遊蕩犬，全國最高；臺北市僅 0.08 隻。這說明遊蕩犬分布與城市化程度呈負相關，低人口密度與廣大郊區為遊蕩犬提供了更多棲息空間。
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const data = [
+            { name: "臺南市", count: 19990, ratio: 1.07 }, { name: "嘉義縣", count: 16944, ratio: 3.50 },
+            { name: "高雄市", count: 10200, ratio: 0.37 }, { name: "屏東縣", count: 10024, ratio: 1.26 },
+            { name: "新北市", count: 9982, ratio: 0.25 }, { name: "南投縣", count: 9644, ratio: 2.02 },
+            { name: "彰化縣", count: 9313, ratio: 0.75 }, { name: "臺東縣", count: 8551, ratio: 4.04 },
+            { name: "臺中市", count: 8542, ratio: 0.30 }, { name: "臺北市", count: 1908, ratio: 0.08 }
+        ];
+
+        // 估計數圖表
+        new Chart(document.getElementById('mapChart'), {
+            type: 'polarArea',
+            data: {
+                labels: data.map(d => d.name),
+                datasets: [{
+                    label: '估計數',
+                    data: data.map(d => d.count),
+                    backgroundColor: 'rgba(39, 174, 96, 0.6)'
+                }]
+            }
+        });
+
+        // 密度圖表
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: [...data].sort((a,b) => b.ratio - a.ratio).map(d => d.name),
+                datasets: [{
+                    label: '每百人遊蕩犬數',
+                    data: [...data].sort((a,b) => b.ratio - a.ratio).map(d => d.ratio),
+                    backgroundColor: 'rgba(230, 126, 34, 0.8)'
+                }]
+            },
+            options: { indexAxis: 'y' }
+        });
+
+        gsap.from(".section", { opacity: 0, y: 50, duration: 1, stagger: 0.3 });
+    </script>
+</body>
+</html>
